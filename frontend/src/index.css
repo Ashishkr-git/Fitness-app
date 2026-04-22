@@ -1,0 +1,26 @@
+@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,300..800;1,300..800&display=swap");
+
+@theme {
+  /* This forces Tailwind to use Work Sans everywhere */
+  --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background-color: #fafafa; /* A very soft, minimalist off-white */
+  color: #111111; /* Stark black for high contrast */
+  -webkit-font-smoothing: antialiased;
+}
+@keyframes slideDown {
+  from {
+    transform: translate(-50%, -100%);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+.animate-slideDown {
+  animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
