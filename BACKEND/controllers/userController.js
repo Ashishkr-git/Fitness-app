@@ -108,6 +108,7 @@ const registerUser = async (req, res, next) => {
       _id: user.id,
       name: user.name,
       email: user.email,
+      profile: user.profile, // <-- ADDED: Profile data is now sent to frontend
       generatedPlan: user.generatedPlan,
       tasks: user.tasks,
       token: generateToken(user._id),
@@ -127,6 +128,7 @@ const loginUser = async (req, res, next) => {
         _id: user.id,
         name: user.name,
         email: user.email,
+        profile: user.profile, // <-- ADDED: Profile data is now sent to frontend
         generatedPlan: user.generatedPlan,
         tasks: user.tasks,
         token: generateToken(user._id),
@@ -244,6 +246,7 @@ const handleBotInteraction = async (req, res, next) => {
     next(error);
   }
 };
+
 module.exports = {
   registerUser,
   loginUser,

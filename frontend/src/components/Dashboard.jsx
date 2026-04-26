@@ -28,15 +28,24 @@ const Dashboard = () => {
   const [taskInput, setTaskInput] = useState("");
   const [aiPlan, setAiPlan] = useState("");
   const [isRegenerating, setIsRegenerating] = useState(false);
-
   const [alert, setAlert] = useState(null);
+
+  // --- BMI CALCULATION ---
+  const heightCm = user?.profile?.height || 0;
+  const weightKg = user?.profile?.weight || 0;
+  const bmi = useMemo(() => {
+    if (heightCm > 0 && weightKg > 0) {
+      const heightM = heightCm / 100;
+      return (weightKg / (heightM * heightM)).toFixed(1);
+    }
+    return "-";
+  }, [heightCm, weightKg]);
 
   useEffect(() => {
     if (!user?._id) return;
     setTasks(user.tasks || []);
     setAiPlan(user.generatedPlan?.aiDetailedPlan || "");
 
-    // FIX 1: Dynamic URL for fetching dashboard data
     axios
       .get(`${import.meta.env.VITE_API_URL}/api/recovery/${user._id}/dashboard`)
       .then((res) => setData(res.data))
@@ -77,7 +86,6 @@ const Dashboard = () => {
     if (action === "add") setTaskInput("");
 
     try {
-      // FIX 2: Dynamic URL for task syncing
       const res = await axios.put(
         `${import.meta.env.VITE_API_URL}/api/users/${user._id}/tasks`,
         { tasks: newTasks },
@@ -92,7 +100,6 @@ const Dashboard = () => {
   const handleRegeneratePlan = async () => {
     setIsRegenerating(true);
     try {
-      // FIX 3: Dynamic URL for plan regeneration
       const res = await axios.post(
         `${import.meta.env.VITE_API_URL}/api/users/${user._id}/regenerate-plan`,
       );
@@ -213,10 +220,26 @@ const Dashboard = () => {
           <h1 className="text-4xl font-black tracking-tighter text-gray-900">
             Welcome, {user?.name?.split(" ")[0]}.
           </h1>
+
+          {/* --- NEW PROFILE STATS BAR --- */}
+          <div className="flex flex-wrap gap-3 mt-4">
+            <div className="px-3 py-1.5 border border-gray-200 text-[10px] font-bold tracking-widest uppercase">
+              <span className="mr-1 text-gray-400">HT:</span> {heightCm}{" "}
+              <span className="text-gray-400">CM</span>
+            </div>
+            <div className="px-3 py-1.5 border border-gray-200 text-[10px] font-bold tracking-widest uppercase">
+              <span className="mr-1 text-gray-400">WT:</span> {weightKg}{" "}
+              <span className="text-gray-400">KG</span>
+            </div>
+            <div className="px-3 py-1.5 bg-black text-white text-[10px] font-bold tracking-widest uppercase shadow-sm">
+              <span className="mr-1 text-gray-400">BMI:</span> {bmi}
+            </div>
+          </div>
         </div>
+
         <Link
           to="/log"
-          className="px-8 py-3 text-xs font-bold tracking-widest text-white uppercase transition-colors bg-black hover:bg-gray-800"
+          className="px-8 py-3 text-xs font-bold tracking-widest text-white uppercase transition-colors bg-black shadow-md hover:bg-gray-800"
         >
           + Log Vitals
         </Link>
@@ -241,7 +264,7 @@ const Dashboard = () => {
           </p>
         </div>
 
-        <div className="flex flex-col justify-between p-8 text-white bg-black md:col-span-4">
+        <div className="flex flex-col justify-between p-8 text-white bg-black shadow-lg md:col-span-4">
           <h2 className="flex items-center gap-2 text-xs font-bold tracking-widest text-gray-400 uppercase">
             <Flame className="w-4 h-4" /> Consistency
           </h2>
